@@ -26,4 +26,16 @@ Theres going to be two sub cases:
 1. Untargeted: The attacker knows nothing about individual users and attacks the whole has file with a generic guess list.
 2. Targeted: The attacker has a per-user hint: a base word, a name, or an old password from a prior breach. This is where the "generate variations from a sample password" idea applies directly.
 
+## X. Sources
+The SecList repo:
+https://github.com/danielmiessler/SecLists/tree/master
 
+### Datasets Used:
+RockYou (training) — ~14M entries, ships gzipped in SecLists:
+https://github.com/danielmiessler/SecLists/raw/master/Passwords/Leaked-Databases/rockyou.txt.tar.gz
+
+phpBB (held-out test) — ~180K:
+https://github.com/danielmiessler/SecLists/raw/master/Passwords/Leaked-Databases/phpbb.txt
+
+MySpace (test backup) — ~37K:
+https://github.com/danielmiessler/SecLists/raw/master/Passwords/Leaked-Databases/myspace.txt
