@@ -1,0 +1,34 @@
+# Settings for run_experiment.py
+# These sizes run in a few minutes on a laptop. Bigger train_limit / budget
+# is slower but the results look the same.
+
+seed: 1331
+hash_scheme: md5          # hash used for the fake breach (fast, no salt)
+
+data:
+  train: data/raw/rockyou.txt      # RockYou, only used for training
+  test: data/raw/myspace.txt       # MySpace, test set (not in training)
+  test_name: myspace
+  train_limit: 2000000             # how many RockYou lines to train on (most common first)
+  test_limit: null                 # null = use all of them
+
+baseline:
+  dict_top_k: 100000               # top k RockYou passwords for the dictionary
+
+pcfg:
+  terminal_cap: 50000              # max pieces kept per segment type
+  structure_cap: 5000              # max structures kept
+  min_count: 1
+
+targeted:
+  min_base_len: 3
+  template_cap: 2000
+  n_base_words: 1500               # size of the synthetic hint set
+  base_word_min_len: 4
+  base_word_max_len: 8
+  budget: 2000                     # guesses per hint for the targeted model
+  generic_budget: 5000000          # total guesses for the generic attacks on the H3 set
+
+eval:
+  budget: 1000000                  # guess budget N for E1/E2
+  curve_points_per_decade: 6       # points on the guessing curve

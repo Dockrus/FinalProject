@@ -1,1 +1,17 @@
+# Raw corpora (public, but large and not redistributed)
 rockyou.txt
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# website guess tables (made on the first start)
+webapp/cache/

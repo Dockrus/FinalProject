@@ -1,0 +1,38 @@
+[15:56:24] loading test set: data/raw/phpbb.txt
+[15:56:25] test: 184384 unique passwords (phpbb)
+[15:56:25] building baseline dictionary (top 100000)
+[15:56:25] baseline: 100000 words x 115 rules
+[15:56:25] training PCFG on 2000000 passwords
+[15:56:31] PCFG trained in 6.8s: 5000 structures, 104 terminal types
+[15:56:31] E1/E2: baseline attack, budget=1000000
+[15:56:34]   baseline cracked 27645 in 1000000 guesses (2.1s)
+[15:56:34] E1/E2: PCFG attack, budget=1000000
+[15:56:39]   PCFG cracked 46468 in 1000000 guesses (5.3s)
+[15:56:56] E3: building synthetic (hint -> password) set
+[15:56:56]   1500 (hint, password) pairs
+[15:56:56] E3: training targeted edit model
+[15:56:59]   2000 edit templates
+[15:56:59] E3: targeted model (budget 2000 per hint)
+[15:57:00]   targeted: crack_rate=0.607 median_rank=186.0
+[15:57:00] E3: generic baseline on synthetic set (budget=5000000)
+[15:57:07]   generic baseline: crack_rate=0.529 median_rank=257601.5
+[15:57:07] E3: generic PCFG on synthetic set (budget=5000000)
+[15:57:32]   generic PCFG: crack_rate=0.423 median_rank=784042.0
+[15:57:32] wrote results to /tmp/work/new_phpbb/
+
+=== Results ===
+
+H1: crack rate at N=1,000,000 (test=phpbb, 184,384 passwords)
+  baseline:  14.99%  CI95 (14.83, 15.16)  (27,645 cracked)
+  PCFG:      25.20%  CI95 (25.0, 25.41)  (46,468 cracked)
+  PCFG - baseline = +10.21 points (CIs disjoint: True)
+
+H2: guess ranks on 25,034 passwords both cracked
+  median rank  PCFG=35334.0  baseline=31454.5
+  Wilcoxon p=0.0  median(PCFG - baseline)=1674.0
+  only PCFG=21,434  only baseline=2,611  both=25,034
+
+H3: targeted attack on 1,500 (hint, password) pairs
+  targeted (2000 per hint):  60.7%  median rank=186.0
+  generic baseline (5,000,000):  52.9%  median rank=257601.5
+  generic PCFG (5,000,000):  42.3%  median rank=784042.0

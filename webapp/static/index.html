@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pwguess - CS 331 Group 8</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>pwguess</h1>
+      <p class="sub">Rule-based vs. learned password guessing. CS 331 Final Project, Group 8 (Evan &amp; Danner)</p>
+      <nav>
+        <button class="tab active" data-tab="test">Test a password</button>
+        <button class="tab" data-tab="compare">Rules vs. model</button>
+        <button class="tab" data-tab="graphs">Graphs</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="loading" class="wrap banner">Loading models: <span id="loadStep">starting</span></div>
+  <div id="sampleNote" class="wrap banner warn hidden">
+    Running on the small files in sample_data/ because data/raw/rockyou.txt wasn't found.
+    Run <code>bash scripts/fetch_data.sh</code> for the real models.
+  </div>
+
+  <main class="wrap">
+    <!-- Test a password -->
+    <section id="test" class="panel">
+      <form id="checkForm" class="card">
+        <label for="pw">Password</label>
+        <div class="row">
+          <input id="pw" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Summer2009!" maxlength="64">
+          <button type="submit" id="checkBtn" disabled>Check</button>
+        </div>
+        <label for="hint">Hint the attacker knows (optional, for the targeted attack)</label>
+        <input id="hint" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. a name or word like danner">
+        <p class="small">Everything runs on this computer, nothing gets sent anywhere. Still, don't type a password you actually use.</p>
+        <div class="examples">Try:
+          <a href="#" data-pw="monkey123">monkey123</a>
+          <a href="#" data-pw="Password1!">Password1!</a>
+          <a href="#" data-pw="jessica2009">jessica2009</a>
+          <a href="#" data-pw="Danner123" data-hint="danner">Danner123 (hint danner)</a>
+          <a href="#" data-pw="P@ssw0rd">P@ssw0rd</a>
+          <a href="#" data-pw="xK9#mQ2$vL">xK9#mQ2$vL</a>
+        </div>
+      </form>
+      <div id="result"></div>
+    </section>
+
+    <!-- Rules vs model -->
+    <section id="compare" class="panel hidden">
+      <div id="compareBody"><p>Loading...</p></div>
+    </section>
+
+    <!-- Graphs -->
+    <section id="graphs" class="panel hidden">
+      <div class="card">
+        <label>Test set</label>
+        <div class="row left">
+          <button class="pill active" data-set="phpbb">phpBB (main)</button>
+          <button class="pill" data-set="myspace">MySpace (backup)</button>
+        </div>
+      </div>
+      <div id="figureList"></div>
+    </section>
+  </main>
+
+  <footer class="wrap small">
+    Trained on RockYou (2009), tested on phpBB and MySpace. All public leaked lists from SecLists. For coursework only.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

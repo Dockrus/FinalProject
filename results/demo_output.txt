@@ -1,0 +1,52 @@
+=== pwguess demo: cracking an MD5 hash file offline ===
+
+Loading part of the test leak (data/raw/phpbb.txt)
+3000 password hashes to crack (we only see the hashes)
+example hash: e10adc3949ba59abbe56e057f20f883e (md5)
+
+Building the baseline and training the PCFG...
+
+Baseline: first few cracks
+    cracked '123456'               at guess #1
+    cracked '12345'                at guess #2
+    cracked '123456789'            at guess #3
+    cracked 'password'             at guess #4
+    cracked 'iloveyou'             at guess #5
+    cracked 'princess'             at guess #6
+
+PCFG: first few cracks
+    cracked '123456'               at guess #1
+    cracked '12345'                at guess #2
+    cracked 'princess'             at guess #3
+    cracked 'password'             at guess #4
+    cracked 'monkey'               at guess #5
+    cracked 'soccer'               at guess #6
+
+Most common structures the PCFG learned (L=letters, D=digits, S=symbols):
+    L6           p=0.1276
+    D6           p=0.1040
+    L7           p=0.0881
+    L8           p=0.0792
+    L6D2         p=0.0516
+    L9           p=0.0473
+
+Targeted attack, the attacker knows the hint 'danner'
+learned 2000 edit templates. First guesses:
+    guess # 1: danner
+    guess # 2: danner1
+    guess # 3: DANNER
+    guess # 4: danner123
+    guess # 5: danner2
+    guess # 6: danner12
+    guess # 7: Danner
+    guess # 8: danner3
+    guess # 9: danner13
+    guess #10: danner7
+    guess #11: danner11
+    guess #12: danner5
+    guess #13: danner22
+    guess #14: danner01
+    guess #15: danner23
+
+Secret password made from the hint: 'Danner123'
+cracked at guess #127

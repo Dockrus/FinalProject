@@ -1,0 +1,142 @@
+{
+  "config": {
+    "seed": 1331,
+    "hash_scheme": "md5",
+    "data": {
+      "train": "data/raw/rockyou.txt",
+      "test": "data/raw/phpbb.txt",
+      "test_name": "phpbb",
+      "train_limit": 2000000,
+      "test_limit": null
+    },
+    "baseline": {
+      "dict_top_k": 100000
+    },
+    "pcfg": {
+      "terminal_cap": 50000,
+      "structure_cap": 5000,
+      "min_count": 1
+    },
+    "targeted": {
+      "min_base_len": 3,
+      "template_cap": 2000,
+      "n_base_words": 1500,
+      "base_word_min_len": 4,
+      "base_word_max_len": 8,
+      "budget": 2000,
+      "generic_budget": 5000000
+    },
+    "eval": {
+      "budget": 1000000,
+      "curve_points_per_decade": 6
+    }
+  },
+  "generated_at": "2026-12-12 15:56:24",
+  "test": {
+    "name": "phpbb",
+    "n_unique": 184384
+  },
+  "pcfg_model": {
+    "n_structures": 5000,
+    "n_terminal_types": 104,
+    "top_structures": [
+      [
+        "L6",
+        0.09971
+      ],
+      [
+        "L7",
+        0.07791
+      ],
+      [
+        "L8",
+        0.0774
+      ],
+      [
+        "L6D2",
+        0.05216
+      ],
+      [
+        "D6",
+        0.05214
+      ],
+      [
+        "L9",
+        0.05021
+      ],
+      [
+        "L5D2",
+        0.04244
+      ],
+      [
+        "L10",
+        0.03524
+      ],
+      [
+        "L4D2",
+        0.03428
+      ],
+      [
+        "L7D2",
+        0.0278
+      ]
+    ]
+  },
+  "E1_H1_coverage": {
+    "budget": 1000000,
+    "baseline": {
+      "cracked": 27645,
+      "crack_rate": 0.14993,
+      "ci95": [
+        0.14832,
+        0.15156
+      ]
+    },
+    "pcfg": {
+      "cracked": 46468,
+      "crack_rate": 0.25202,
+      "ci95": [
+        0.25002,
+        0.2541
+      ]
+    },
+    "pcfg_minus_baseline": 0.10209,
+    "ci_disjoint": true
+  },
+  "E2_H2_efficiency": {
+    "n_shared_cracks": 25034,
+    "median_rank_pcfg": 35334.0,
+    "median_rank_baseline": 31454.5,
+    "median_rank_diff_pcfg_minus_baseline": 1674.0,
+    "wilcoxon_stat": 106414378.0,
+    "wilcoxon_p": 0.0
+  },
+  "unique_cracks": {
+    "only_pcfg": 21434,
+    "only_baseline": 2611,
+    "both": 25034
+  },
+  "E3_H3_targeted": {
+    "n_pairs": 1500,
+    "targeted_budget_per_hint": 2000,
+    "generic_budget": 5000000,
+    "targeted": {
+      "n_cracked": 910,
+      "crack_rate": 0.6066666666666667,
+      "median_rank": 186.0,
+      "mean_rank": 219.0
+    },
+    "generic_baseline": {
+      "n_cracked": 794,
+      "crack_rate": 0.5293333333333333,
+      "median_rank": 257601.5,
+      "mean_rank": 810305.0528967255
+    },
+    "generic_pcfg": {
+      "n_cracked": 634,
+      "crack_rate": 0.4226666666666667,
+      "median_rank": 784042.0,
+      "mean_rank": 1371763.9810725553
+    }
+  }
+}

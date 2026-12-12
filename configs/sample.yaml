@@ -1,0 +1,28 @@
+# Small config that runs on sample_data/ so you don't have to download the
+# full lists. Just for testing that everything runs, the numbers aren't the
+# real results (use default.yaml after fetch_data.sh for those).
+seed: 1331
+hash_scheme: md5
+data:
+  train: sample_data/rockyou_sample_20k.txt
+  test: sample_data/phpbb_sample_2k.txt
+  test_name: phpbb_sample
+  train_limit: 20000
+  test_limit: null
+baseline:
+  dict_top_k: 10000
+pcfg:
+  terminal_cap: 8000
+  structure_cap: 800
+  min_count: 1
+targeted:
+  min_base_len: 3
+  template_cap: 1500
+  n_base_words: 300
+  base_word_min_len: 4
+  base_word_max_len: 8
+  budget: 2000
+  generic_budget: 200000
+eval:
+  budget: 100000
+  curve_points_per_decade: 6
