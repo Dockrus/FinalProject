@@ -153,7 +153,7 @@ function baselineCard(b, budget) {
       <p class="verdict no">Not in the baseline's guess list at all</p>
       <p class="small">The list is every rule on every dictionary word, ${fmtNum(b.listSize)} guesses in total. This password isn't any of them, so the baseline can't crack it no matter how long it runs.</p>`;
   } else {
-    body = `<div class="big">#${fmtNum(b.rank)}</div>
+    body = `<div class="big">#${fmtNum(b.rank)} <span class="tag exact">exact</span></div>
       <p class="verdict ${b.inBudget ? 'yes' : 'no'}">${b.inBudget ? 'Cracked within the budget' : 'Past the budget'}</p>
       <p>How: dictionary word <code>${esc(b.word)}</code>, then rule <code>${esc(b.rule)}</code> (${esc(b.ruleText)}).</p>
       <p class="small">By this many guesses the baseline had cracked ${fmtPct(b.pctTest)} of the test set.</p>
@@ -177,7 +177,7 @@ function pcfgCard(p, budget) {
       <p class="verdict no">The PCFG can't make this password</p>
       <p class="small">Reason: ${esc(p.reason)}.</p>${how}`;
   } else {
-    body = `<div class="big">${p.exact ? '' : '~'}#${fmtNum(p.rank)}</div>
+    body = `<div class="big">${p.exact ? '' : '~'}#${fmtNum(p.rank)} ${p.exact ? '<span class="tag exact">exact</span>' : '<span class="tag est">estimated</span>'}</div>
       <p class="verdict ${p.inBudget ? 'yes' : 'no'}">${p.inBudget ? 'Cracked within the budget' : 'Past the budget'}</p>
       ${how}
       <p class="small">Probability under the model: ${p.probability.toPrecision(3)}.
@@ -197,7 +197,7 @@ function targetedCard(t) {
   }
   let list = t.firstGuesses.map(g => `<li>${esc(g)}</li>`).join('');
   let body = t.rank
-    ? `<div class="big">#${fmtNum(t.rank)}</div><p class="verdict yes">Cracked from the hint</p>${timesTable(t.times)}`
+    ? `<div class="big">#${fmtNum(t.rank)} <span class="tag exact">exact</span></div><p class="verdict yes">Cracked from the hint</p>${timesTable(t.times)}`
     : `<div class="big">Not in ${fmtNum(t.budget)}</div><p class="verdict no">Not one of the first ${fmtNum(t.budget)} variations of "${esc(t.hint)}"</p>`;
   return `<div class="card method targeted"><h2>Targeted (learned + hint)</h2>${body}
     <h3>First guesses from "${esc(t.hint)}"</h3><ol class="guessList">${list}</ol></div>`;
@@ -221,7 +221,8 @@ function showResult(r) {
     <p class="small">Brute force strength assumes every character is random from a ${bf.charset} character set. Real people don't pick that way, which is why the attacks below are much faster.</p>
   </div>`;
 
-  html += `<div class="card"><h2>Guesses needed (log scale)</h2>${guessChart(r)}</div>`;
+  html += `<div class="card"><h2>Guesses needed (log scale)</h2>${guessChart(r)}
+    <p class="small">Exact means we know the real guess number because we made those guesses (every baseline guess, the first ${fmtNum(r.budget)} PCFG guesses, and the 2,000 targeted guesses). Estimated means the PCFG would get there past ${fmtNum(r.budget)} guesses, so we estimate it with Monte Carlo sampling instead of running it.</p></div>`;
   html += `<div class="grid3">${baselineCard(r.baseline, r.budget)}${pcfgCard(r.pcfg, r.budget)}${targetedCard(r.targeted)}</div>`;
   html += `<div class="card"><h2>Compared to brute force</h2>
     <p>Trying every combination would take about ${fmtNum(bf.guesses / 2)} guesses on average:</p>${timesTable(bf.times)}</div>`;
@@ -231,10 +232,11 @@ function showResult(r) {
 // horizontal bars on a log scale, one per method
 function guessChart(r) {
   const bars = [];
-  bars.push(['Baseline (rules)', r.baseline.found ? r.baseline.rank : null, COLORS.baseline]);
-  bars.push(['PCFG (learned)', r.pcfg.found ? r.pcfg.rank : null, COLORS.pcfg]);
-  if (r.targeted) bars.push(['Targeted (hint)', r.targeted.rank, COLORS.targeted]);
-  bars.push(['Brute force (avg)', r.bruteForce.guesses / 2, COLORS.brute]);
+  // 4th value: exact or estimated, shown next to the number
+  bars.push(['Baseline (rules)', r.baseline.found ? r.baseline.rank : null, COLORS.baseline, 'exact']);
+  bars.push(['PCFG (learned)', r.pcfg.found ? r.pcfg.rank : null, COLORS.pcfg, r.pcfg.exact ? 'exact' : 'estimated']);
+  if (r.targeted) bars.push(['Targeted (hint)', r.targeted.rank, COLORS.targeted, 'exact']);
+  bars.push(['Brute force (avg)', r.bruteForce.guesses / 2, COLORS.brute, '']);
 
   const maxExp = Math.max(7, Math.ceil(Math.log10(Math.max(...bars.map(b => b[1] || 1)))));
   const W = 900, left = 150, right = 110, rowH = 34, top = 10;
@@ -251,7 +253,7 @@ function guessChart(r) {
     svg += `<text x="${left - 8}" y="${y + 18}" text-anchor="end" font-size="13">${b[0]}</text>`;
     if (b[1]) {
       svg += `<rect x="${left}" y="${y + 5}" width="${Math.max(x(b[1]) - left, 2)}" height="18" fill="${b[2]}" rx="2"/>`;
-      svg += `<text x="${x(b[1]) + 6}" y="${y + 18}" font-size="12">${fmtNum(b[1])}</text>`;
+      svg += `<text x="${x(b[1]) + 6}" y="${y + 18}" font-size="12">${fmtNum(b[1])}${b[3] ? ' (' + b[3] + ')' : ''}</text>`;
     } else {
       svg += `<text x="${left + 4}" y="${y + 18}" font-size="12" fill="#5b6475">never guessed</text>`;
     }

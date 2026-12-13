@@ -78,6 +78,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .method.pcfg { border-top-color: var(--pcfg); }
 .method.targeted { border-top-color: var(--target); }
 .method .big { font-size: 26px; font-weight: 700; margin: 2px 0; }
+.tag { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 10px; vertical-align: middle; }
+.tag.exact { background: #e3f1e6; color: #1e7b34; }
+.tag.est { background: #fff1d6; color: #8a5a00; }
 .method .verdict { font-weight: 600; }
 .yes { color: #b3261e; }
 .no { color: #1e7b34; }
