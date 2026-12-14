@@ -37,6 +37,9 @@
         </div>
         <label for="hint">Hint the attacker knows (optional, for the targeted attack)</label>
         <input id="hint" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. a name or word like danner">
+        <label for="budget">Targeted budget (variations tried per hint)</label>
+        <input id="budget" type="number" min="1" step="1000" autocomplete="off" placeholder="100000">
+        <p class="small">A bigger budget reaches rarer passwords (like <code>danner123444</code>) but is a little slower per check.</p>
         <p class="small">Everything runs on this computer, nothing gets sent anywhere. Still, don't type a password you actually use.</p>
         <div class="examples">Try:
           <a href="#" data-pw="monkey123">monkey123</a>

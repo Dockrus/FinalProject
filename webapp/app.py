@@ -30,6 +30,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'cache')
 RESULTS = os.path.join(ROOT, 'results')
 
+# How many hint-based variations the targeted attack generates and ranks for a
+# single check. Bigger reaches rarer passwords (e.g. "danner123444" needs a
+# suffix that only shows up far down the list) but is a little slower per check.
+# The targeted model is trained with at least this many edit templates, since
+# it can't produce more unique guesses than it has templates.
+# Change it here, override at launch with TARGETED_BUDGET=50000 python webapp/app.py,
+# or adjust it live in the page's "targeted budget" box during the demo.
+TARGETED_BUDGET = int(os.environ.get('TARGETED_BUDGET', 100000))
+
 app = Flask(__name__, static_folder=os.path.join(HERE, 'static'), static_url_path='/static')
 
 # everything the models need, filled in by loadModels()
@@ -93,8 +102,12 @@ def loadModels():
                     minCount=cfg['pcfg']['min_count']).train(train)
 
         log('training the targeted model')
+        # Keep at least TARGETED_BUDGET templates so the tester's budget can
+        # actually be reached (the model can't emit more unique guesses than it
+        # has templates).
+        templateCap = max(cfg['targeted']['template_cap'], TARGETED_BUDGET)
         tmodel = TargetedEditModel(minBaseLen=cfg['targeted']['min_base_len'],
-                                   templateCap=cfg['targeted']['template_cap']).train(train)
+                                   templateCap=templateCap).train(train)
         del train
 
         # file names include the sizes so a config change makes new tables
@@ -193,7 +206,7 @@ def percentCrackedBy(sortedRanks, rank):
     return lo / state['testSize']
 
 
-def checkPassword(pw, hint):
+def checkPassword(pw, hint, targetedBudget=None):
     budget = state['budget']
     out = {
         'password': pw,
@@ -240,11 +253,15 @@ def checkPassword(pw, hint):
 
     # targeted: only if a hint was given
     if hint:
-        tb = 2000
+        # budget from the request if given, else the server default. The model
+        # can only emit as many unique guesses as it has edit templates, so
+        # report the number actually generated -- that keeps "Not in N" exact.
+        requested = targetedBudget if targetedBudget else TARGETED_BUDGET
+        tb = max(1, int(requested))
         guesses = list(state['tmodel'].guesses(hint, tb))
         rank = guesses.index(pw) + 1 if pw in guesses else None
-        out['targeted'] = {'hint': hint, 'budget': tb, 'rank': rank,
-                           'firstGuesses': guesses[:10],
+        out['targeted'] = {'hint': hint, 'budget': len(guesses), 'requestedBudget': tb,
+                           'rank': rank, 'firstGuesses': guesses[:10],
                            'times': strength.timeToCrack(rank, state['pythonRate']) if rank else None}
 
     out['winner'] = pickWinner(out)
@@ -274,7 +291,7 @@ def index():
 @app.route('/api/status')
 def status():
     return jsonify({'ready': state['ready'], 'step': state['step'], 'error': state['error'],
-                    'mode': state.get('mode')})
+                    'mode': state.get('mode'), 'targetedBudget': TARGETED_BUDGET})
 
 
 @app.route('/api/check', methods=['POST'])
@@ -286,7 +303,12 @@ def check():
     hint = (data.get('hint') or '').strip()
     if not pw or len(pw) > 64:
         return jsonify({'error': 'type a password (1 to 64 characters)'}), 400
-    return jsonify(checkPassword(pw, hint))
+    targetedBudget = data.get('targetedBudget')
+    try:
+        targetedBudget = int(targetedBudget) if targetedBudget else None
+    except (TypeError, ValueError):
+        targetedBudget = None
+    return jsonify(checkPassword(pw, hint, targetedBudget))
 
 
 @app.route('/api/compare')

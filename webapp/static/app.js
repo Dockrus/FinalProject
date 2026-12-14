@@ -83,6 +83,7 @@ async function pollStatus() {
       ready = true;
       $('loading').classList.add('hidden');
       $('checkBtn').disabled = false;
+      if (s.targetedBudget && !$('budget').value) $('budget').value = s.targetedBudget;
       if (s.mode === 'sample') $('sampleNote').classList.remove('hidden');
       if (!$('compare').classList.contains('hidden')) loadCompare();
       return;
@@ -117,7 +118,7 @@ async function runCheck() {
     const r = await getJson('/api/check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pw, hint: $('hint').value }),
+      body: JSON.stringify({ password: pw, hint: $('hint').value, targetedBudget: $('budget').value }),
     });
     showResult(r);
   } catch (e) {
@@ -222,7 +223,7 @@ function showResult(r) {
   </div>`;
 
   html += `<div class="card"><h2>Guesses needed (log scale)</h2>${guessChart(r)}
-    <p class="small">Exact means we know the real guess number because we made those guesses (every baseline guess, the first ${fmtNum(r.budget)} PCFG guesses, and the 2,000 targeted guesses). Estimated means the PCFG would get there past ${fmtNum(r.budget)} guesses, so we estimate it with Monte Carlo sampling instead of running it.</p></div>`;
+    <p class="small">Exact means we know the real guess number because we made those guesses (every baseline guess, the first ${fmtNum(r.budget)} PCFG guesses${r.targeted ? `, and the ${fmtNum(r.targeted.budget)} targeted guesses` : ''}). Estimated means the PCFG would get there past ${fmtNum(r.budget)} guesses, so we estimate it with Monte Carlo sampling instead of running it.</p></div>`;
   html += `<div class="grid3">${baselineCard(r.baseline, r.budget)}${pcfgCard(r.pcfg, r.budget)}${targetedCard(r.targeted)}</div>`;
   html += `<div class="card"><h2>Compared to brute force</h2>
     <p>Trying every combination would take about ${fmtNum(bf.guesses / 2)} guesses on average:</p>${timesTable(bf.times)}</div>`;
